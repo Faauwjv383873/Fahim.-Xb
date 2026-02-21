@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Due Book - Stashio</title>
+    
+    <meta name="theme-color" content="#4F46E5">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4F46E5; --secondary: #ec4899; --bg-color: #f3f4f6;
+            --white: #ffffff; --text-dark: #1f2937; --text-light: #6b7280;
+            --danger: #ef4444; --success: #10b981; --warning: #f59e0b;
+            --border-radius: 16px; --shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', 'Hind Siliguri', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body { background-color: var(--bg-color); color: var(--text-dark); overflow-x: hidden; padding-bottom: 30px; }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+            padding: 20px 20px 45px 20px; color: white; border-bottom-left-radius: 25px; border-bottom-right-radius: 25px;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .header-title { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; }
+        .header-title a { color: white; text-decoration: none; }
+        .header-actions { display: flex; gap: 8px; }
+        .btn-header { background: rgba(255,255,255,0.2); border: none; padding: 8px 12px; border-radius: 10px; color: white; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(5px); display: flex; align-items: center; gap: 5px; text-decoration: none; transition: 0.2s; }
+        .btn-header:active { transform: scale(0.95); }
+
+        /* Summary */
+        .summary-card { background: var(--white); border-radius: 16px; padding: 15px; margin: -25px 15px 15px 15px; box-shadow: var(--shadow); position: relative; z-index: 60; display: flex; justify-content: space-between; }
+        .sum-box { flex: 1; text-align: center; }
+        .sum-box:first-child { border-right: 1px solid #e5e7eb; }
+        .sum-title { font-size: 10px; font-weight: 700; color: var(--text-light); text-transform: uppercase; margin-bottom: 3px; }
+        .sum-val { font-size: 18px; font-weight: 800; }
+        .text-receive { color: var(--success); }
+        .text-pay { color: var(--danger); }
+
+        /* Search & Filter */
+        .search-container { padding: 0 15px; margin-bottom: 15px; display: flex; gap: 10px; }
+        .search-box { flex: 1; position: relative; }
+        .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-light); }
+        .search-box input { width: 100%; padding: 12px 15px 12px 40px; border-radius: 12px; border: none; outline: none; font-size: 13px; font-family: inherit; box-shadow: var(--shadow); }
+        .filter-select { background: var(--white); border: none; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 600; color: var(--primary); box-shadow: var(--shadow); outline: none; cursor: pointer; }
+
+        /* List */
+        .due-list { padding: 0 15px; display: flex; flex-direction: column; gap: 12px; }
+        .due-card { background: var(--white); border-radius: 14px; padding: 15px; box-shadow: var(--shadow); position: relative; border-left: 4px solid var(--success); display: flex; flex-direction: column; gap: 10px; transition: 0.2s; }
+        .due-card.type-pay { border-left-color: var(--danger); }
+        .due-card.paid { border-left-color: #cbd5e1; opacity: 0.7; }
+        
+        .dc-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .dc-name { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+        .dc-phone { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+        .dc-type { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+        .type-rec-badge { background: #dcfce3; color: var(--success); }
+        .type-pay-badge { background: #fee2e2; color: var(--danger); }
+        .type-paid-badge { background: #f1f5f9; color: var(--text-light); }
+
+        .dc-mid { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px dashed #e5e7eb; border-bottom: 1px dashed #e5e7eb; }
+        .dc-amt-box { text-align: center; }
+        .dc-lbl { font-size: 10px; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
+        .dc-val { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+        .dc-val.due-amt { font-size: 18px; font-weight: 800; color: var(--primary); }
+
+        .dc-actions { display: flex; gap: 10px; }
+        .btn-action { flex: 1; padding: 10px; border-radius: 10px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 5px; transition: 0.2s; }
+        .btn-collect { background: var(--primary); color: white; }
+        .btn-collect:active { transform: scale(0.95); }
+        .btn-history { background: #f8fafc; color: var(--text-dark); border: 1px solid #e5e7eb; }
+
+        /* Modals */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 15px; }
+        .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; }
+        .modal-header { padding: 15px 20px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { font-size: 16px; font-weight: 700; margin: 0; }
+        .btn-close { background: #f1f5f9; border: none; width: 28px; height: 28px; border-radius: 50%; color: var(--text-light); cursor: pointer; }
+        .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+        
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-light); margin-bottom: 5px; text-transform: uppercase; }
+        .input-field { width: 100%; padding: 12px 15px; border: 2px solid #f1f5f9; border-radius: 12px; background: #f8fafc; outline: none; font-size: 13px; font-family: inherit; transition: 0.3s; }
+        .input-field:focus { border-color: var(--primary); background: white; }
+        
+        .img-upload-box { width: 100px; height: 100px; border: 2px dashed #cbd5e1; border-radius: 16px; margin: 0 auto 15px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; background: #f8fafc; }
+        .img-upload-box img { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; display: none; }
+        .img-upload-box i { font-size: 24px; color: #9ca3af; margin-bottom: 5px; }
+        
+        .btn-submit { width: 100%; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; padding: 15px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+        .btn-submit:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <div class="header-top">
+            <div class="header-title">
+                <a href="home.html"><i class="fas fa-arrow-left"></i></a>
+                <span>Due Book (বাকির খাতা)</span>
+            </div>
+            <div class="header-actions">
+                <a href="due_history.html" class="btn-header"><i class="fas fa-history"></i> History</a>
+                <button onclick="openModal('addDue')" class="btn-header"><i class="fas fa-plus"></i> Add</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="sum-box">
+            <div class="sum-title">I Will Receive (পাব)</div>
+            <div class="sum-val text-receive" id="sumReceive">৳0</div>
+        </div>
+        <div class="sum-box">
+            <div class="sum-title">I Have To Pay (দিব)</div>
+            <div class="sum-val text-pay" id="sumPay">৳0</div>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search by name or phone...">
+        </div>
+        <select id="filterSelect" class="filter-select" onchange="applyFilters()">
+            <option value="all">All Dues</option>
+            <option value="receive">Will Receive</option>
+            <option value="pay">Will Pay</option>
+            <option value="paid">Paid</option>
+        </select>
+    </div>
+
+    <div id="loading" style="text-align: center; padding: 40px; color: var(--text-light); font-weight: 600; font-size: 13px;">
+        <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: var(--primary); margin-bottom: 10px;"></i><br>Loading Data...
+    </div>
+
+    <div class="due-list" id="dueList"></div>
+
+
+    <div class="modal-overlay" id="addDueModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Due</h3>
+                <button onclick="closeModal('addDueModal')" class="btn-close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="addDueForm">
+                    <div class="input-group">
+                        <label>Due Type</label>
+                        <select id="dType" class="input-field" required>
+                            <option value="receive">Customer Due (I will receive money)</option>
+                            <option value="pay">Supplier Due (I have to pay money)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Name</label>
+                        <input type="text" id="dName" class="input-field" required placeholder="Enter Name">
+                    </div>
+                    <div class="input-group">
+                        <label>Phone / Details</label>
+                        <input type="text" id="dPhone" class="input-field" placeholder="Phone or Address">
+                    </div>
+                    <div class="input-group">
+                        <label>Total Due Amount (৳)</label>
+                        <input type="number" id="dAmount" class="input-field" required placeholder="0.00" style="font-size: 18px; font-weight: bold; color: var(--primary);">
+                    </div>
+                    <button type="submit" id="saveDueBtn" class="btn-submit">Save Record</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal-overlay" id="collectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="collectModalTitle">Collect Money</h3>
+                <button onclick="closeModal('collectModal')" class="btn-close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <p style="font-size: 12px; color: var(--text-light); font-weight: 600;">Current Due Amount</p>
+                    <h2 id="currentDueDisplay" style="font-size: 32px; font-weight: 800; color: var(--danger); margin: 0;">৳0.00</h2>
+                </div>
+
+                <form id="collectForm">
+                    <input type="hidden" id="cDueId">
+                    <input type="hidden" id="cDueType">
+                    <input type="hidden" id="cCurrentAmt">
+
+                    <div class="input-group">
+                        <label>Amount Received / Paid (৳)</label>
+                        <input type="number" id="cAmount" class="input-field" required placeholder="0.00" style="font-size: 18px; font-weight: bold; border-color: var(--success); color: var(--success);">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Date</label>
+                        <input type="date" id="cDate" class="input-field" required>
+                    </div>
+
+                    <div class="img-upload-box" onclick="document.getElementById('cImgInput').click()" style="width: 100%; height: 80px; border-radius: 12px;">
+                        <img id="cPreviewImg" src="">
+                        <i id="cPlaceholderIcon" class="fas fa-file-invoice" style="font-size: 18px;"></i>
+                        <span id="cUploadText">Upload Receipt / Proof (Optional)</span>
+                        <input type="file" id="cImgInput" accept="image/*" hidden onchange="handleProofUpload(this)">
+                        <input type="hidden" id="cUploadedUrl">
+                    </div>
+
+                    <button type="submit" id="confirmCollectBtn" class="btn-submit" style="background: var(--success); box-shadow: 0 5px 15px rgba(16,185,129,0.3);">Confirm Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+        import { getDatabase, ref, push, update, onValue, get } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBeAEsuacInlrQx05C1uDtqL0DeFzRojMY",
+            authDomain: "stashio-6b332.firebaseapp.com",
+            databaseURL: "https://stashio-6b332-default-rtdb.firebaseio.com",
+            projectId: "stashio-6b332",
+            storageBucket: "stashio-6b332.firebasestorage.app"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const IMGBB_API_KEY = "0987dd0d8cae9aa6bbe0b075b4464432";
+        const SHOP_ID = localStorage.getItem('activeShopId') || 'shop_demo_01';
+
+        let allDues = [];
+
+        window.onload = () => {
+            document.getElementById('cDate').valueAsDate = new Date();
+
+            // Load Data
+            onValue(ref(db, 'due_book'), (snapshot) => {
+                document.getElementById('loading').style.display = 'none';
+                if (snapshot.exists()) {
+                    allDues = Object.entries(snapshot.val()).map(([id, val]) => ({ id, ...val })).reverse();
+                    updateSummary(allDues);
+                    applyFilters();
+                } else {
+                    document.getElementById('dueList').innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-light);">No due records found.</div>';
+                }
+            });
+        };
+
+        function updateSummary(data) {
+            let toReceive = 0;
+            let toPay = 0;
+
+            data.forEach(d => {
+                if(d.current_due > 0) {
+                    if(d.type === 'receive') toReceive += Number(d.current_due);
+                    if(d.type === 'pay') toPay += Number(d.current_due);
+                }
+            });
+
+            document.getElementById('sumReceive').innerText = `৳${toReceive.toLocaleString()}`;
+            document.getElementById('sumPay').innerText = `৳${toPay.toLocaleString()}`;
+        }
+
+        window.applyFilters = () => {
+            const term = document.getElementById('searchInput').value.toLowerCase().trim();
+            const filterType = document.getElementById('filterSelect').value;
+
+            let filtered = allDues.filter(d => d.name.toLowerCase().includes(term) || (d.phone && d.phone.includes(term)));
+
+            if(filterType !== 'all') {
+                if(filterType === 'paid') filtered = filtered.filter(d => d.current_due <= 0);
+                else filtered = filtered.filter(d => d.type === filterType && d.current_due > 0);
+            }
+
+            renderDues(filtered);
+        };
+
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+        function renderDues(dues) {
+            const listEl = document.getElementById('dueList');
+            listEl.innerHTML = '';
+            
+            if(dues.length === 0) {
+                listEl.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-light);">No records match your search.</div>';
+                return;
+            }
+
+            dues.forEach(d => {
+                const isPaid = d.current_due <= 0;
+                let cardClass = 'due-card';
+                let badgeClass = '';
+                let badgeText = '';
+
+                if(isPaid) {
+                    cardClass += ' paid';
+                    badgeClass = 'type-paid-badge';
+                    badgeText = 'PAID (পরিশোধিত)';
+                } else {
+                    if(d.type === 'receive') { badgeClass = 'type-rec-badge'; badgeText = 'Will Receive (পাব)'; }
+                    else { cardClass += ' type-pay'; badgeClass = 'type-pay-badge'; badgeText = 'Will Pay (দিব)'; }
+                }
+
+                const totalPaid = Number(d.total_amount) - Number(d.current_due);
+
+                const html = `
+                <div class="${cardClass}">
+                    <div class="dc-top">
+                        <div>
+                            <div class="dc-name">${d.name}</div>
+                            <div class="dc-phone">${d.phone || 'No Details'}</div>
+                        </div>
+                        <div class="dc-type ${badgeClass}">${badgeText}</div>
+                    </div>
+
+                    <div class="dc-mid">
+                        <div class="dc-amt-box">
+                            <div class="dc-lbl">Total Bill</div>
+                            <div class="dc-val">৳${d.total_amount}</div>
+                        </div>
+                        <div class="dc-amt-box">
+                            <div class="dc-lbl">Cleared</div>
+                            <div class="dc-val text-success">৳${totalPaid}</div>
+                        </div>
+                        <div class="dc-amt-box">
+                            <div class="dc-lbl">Current Due</div>
+                            <div class="dc-val due-amt ${isPaid ? 'text-light' : ''}">৳${d.current_due}</div>
+                        </div>
+                    </div>
+
+                    ${!isPaid ? `
+                    <div class="dc-actions">
+                        <button onclick="openCollectModal('${d.id}', '${d.type}', ${d.current_due})" class="btn-action btn-collect">
+                            ${d.type === 'receive' ? '<i class="fas fa-hand-holding-usd"></i> Receive Money' : '<i class="fas fa-money-bill-wave"></i> Pay Money'}
+                        </button>
+                    </div>` : ''}
+                </div>`;
+                listEl.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        // --- ADD NEW DUE ---
+        document.getElementById('addDueForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveDueBtn');
+            btn.innerHTML = 'Saving...'; btn.disabled = true;
+
+            const amt = Number(document.getElementById('dAmount').value);
+            const data = {
+                shop_id: SHOP_ID,
+                type: document.getElementById('dType').value,
+                name: document.getElementById('dName').value,
+                phone: document.getElementById('dPhone').value,
+                total_amount: amt,
+                current_due: amt,
+                created_at: Date.now()
+            };
+
+            try {
+                const newRef = await push(ref(db, 'due_book'), data);
+                // Create an initial history log
+                await push(ref(db, 'due_history'), {
+                    due_id: newRef.key, name: data.name, type: data.type,
+                    action: 'Created', amount: amt, date: Date.now()
+                });
+                closeModal('addDueModal');
+            } catch(err) { alert("Error saving"); }
+            finally { btn.innerText = "Save Record"; btn.disabled = false; }
+        });
+
+        // --- COLLECT / PAY MONEY ---
+        window.openCollectModal = (id, type, currentAmt) => {
+            document.getElementById('collectForm').reset();
+            document.getElementById('cDate').valueAsDate = new Date();
+            document.getElementById('cPreviewImg').style.display = "none";
+            document.getElementById('cPlaceholderIcon').style.display = "block";
+            document.getElementById('cUploadedUrl').value = "";
+            document.getElementById('cUploadText').innerText = "Upload Receipt / Proof (Optional)";
+
+            document.getElementById('cDueId').value = id;
+            document.getElementById('cDueType').value = type;
+            document.getElementById('cCurrentAmt').value = currentAmt;
+            
+            document.getElementById('currentDueDisplay').innerText = `৳${currentAmt}`;
+            document.getElementById('collectModalTitle').innerText = type === 'receive' ? "Receive Money" : "Pay Money";
+            
+            document.getElementById('collectModal').style.display = 'flex';
+        };
+
+        // Image Upload for Proof
+        window.handleProofUpload = async (input) => {
+            const file = input.files[0]; if (!file) return;
+            const uploadText = document.getElementById('cUploadText');
+            uploadText.innerText = "Uploading proof...";
+            
+            const fd = new FormData(); fd.append("image", file);
+            try {
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: "POST", body: fd });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('cUploadedUrl').value = data.data.url;
+                    document.getElementById('cPreviewImg').src = data.data.url;
+                    document.getElementById('cPreviewImg').style.display = "block";
+                    document.getElementById('cPlaceholderIcon').style.display = "none";
+                    uploadText.innerText = "Proof Uploaded ✅";
+                }
+            } catch (e) { uploadText.innerText = "Upload Failed ❌"; }
+        };
+
+        // Submit Collection
+        document.getElementById('collectForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('confirmCollectBtn');
+            btn.innerHTML = 'Updating...'; btn.disabled = true;
+
+            const id = document.getElementById('cDueId').value;
+            const type = document.getElementById('cDueType').value;
+            const currentAmt = Number(document.getElementById('cCurrentAmt').value);
+            const paidAmt = Number(document.getElementById('cAmount').value);
+            const date = document.getElementById('cDate').value;
+            const proofUrl = document.getElementById('cUploadedUrl').value;
+
+            if(paidAmt > currentAmt) {
+                alert("Amount cannot be greater than current due!");
+                btn.innerText = "Confirm Update"; btn.disabled = false;
+                return;
+            }
+
+            const newDue = currentAmt - paidAmt;
+            const dueObj = allDues.find(d => d.id === id);
+
+            try {
+                // 1. Update Due Book balance
+                await update(ref(db, `due_book/${id}`), { current_due: newDue });
+
+                // 2. Save to History for tracking
+                await push(ref(db, 'due_history'), {
+                    due_id: id,
+                    name: dueObj.name,
+                    type: type,
+                    action: type === 'receive' ? 'Received' : 'Paid',
+                    amount: paidAmt,
+                    balance_left: newDue,
+                    proof_image: proofUrl,
+                    date: new Date(date).getTime()
+                });
+
+                closeModal('collectModal');
+            } catch(err) { alert("Error updating"); }
+            finally { btn.innerText = "Confirm Update"; btn.disabled = false; }
+        });
+
+        // Modals
+        window.openModal = (id) => document.getElementById(id + 'Modal').style.display = 'flex';
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+    </script>
+</body>
+</html>
